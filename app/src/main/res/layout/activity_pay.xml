@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:id="@+id/main"
     android:orientation="vertical"
+    style="@style/ScreenPadded"
     android:background="@color/white">
 
     <!-- Header Section -->
