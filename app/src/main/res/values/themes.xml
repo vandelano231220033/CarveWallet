@@ -4,8 +4,8 @@
         <!-- Customize your light theme here. -->
         <item name="colorPrimary">@color/light_blue_primary</item>
         <item name="colorSecondary">@color/light_blue_secondary</item>
-        <item name="android:statusBarColor">@color/light_blue_dark</item>
         <item name="toolbarStyle">@style/MyToolbarStyle</item>
+        <item name="android:windowFullscreen">true</item>
     </style>
 
     <style name="MyToolbarStyle" parent="Widget.MaterialComponents.Toolbar.Primary">
