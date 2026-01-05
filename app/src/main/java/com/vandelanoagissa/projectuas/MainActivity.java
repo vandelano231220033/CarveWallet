@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,7 +29,7 @@ public class MainActivity extends AppCompatActivity {
             if (requestCode == 1) { // Top Up
                 int topupAmount = data.getIntExtra("topup", 0);
                 saldo += topupAmount;
-                tvSaldo.setText("Saldo: Rp " + saldo);
+                tvSaldo.setText("Rp " + saldo);
 
                 if (database != null) {
                     database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"TOPUP", topupAmount});
@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
                 int payAmount = data.getIntExtra("pay_amount", 0);
                 if (saldo >= payAmount) {
                     saldo -= payAmount;
-                    tvSaldo.setText("Saldo: Rp " + saldo);
+                    tvSaldo.setText("Rp " + saldo);
 
                     if (database != null) {
                         database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"PAY", payAmount});
@@ -58,9 +58,11 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         tvSaldo = findViewById(R.id.tvSaldo);
-        Button btnTopUp = findViewById(R.id.btnTopUp);
-        Button btnPay = findViewById(R.id.btnPay);
-        Button btnHistory = findViewById(R.id.btnHistory);
+        
+        // Use View instead of Button to avoid ClassCastException
+        View btnTopUp = findViewById(R.id.btnTopUp);
+        View btnPay = findViewById(R.id.btnPay);
+        View btnHistory = findViewById(R.id.btnHistory);
 
         db = new DatabaseHelper(this);
         database = db.getWritableDatabase();
@@ -70,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
             saldo = c.getInt(0);
         }
         c.close();
-        tvSaldo.setText("Saldo: Rp " + saldo);
+        tvSaldo.setText("Rp " + saldo);
 
         btnPay.setOnClickListener(v -> {
             Intent intent = new Intent(this, PayActivity.class);
