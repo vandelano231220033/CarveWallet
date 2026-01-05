@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     SQLiteDatabase database;
     private int saldo = 0;
     private TextView tvSaldo;
+    private ImageView scanQrButton;
 
     private void hideSystemUI() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -80,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         hideSystemUI();
 
         tvSaldo = findViewById(R.id.tvSaldo);
+        scanQrButton = findViewById(R.id.scan_qr_button);
         
         View btnTopUp = findViewById(R.id.btnTopUp);
         View btnPay = findViewById(R.id.btnPay);
@@ -107,6 +110,11 @@ public class MainActivity extends AppCompatActivity {
 
         btnHistory.setOnClickListener(v -> {
             Intent intent = new Intent(this, HistoryActivity.class);
+            startActivity(intent);
+        });
+
+        scanQrButton.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ScanQRActivity.class);
             startActivity(intent);
         });
     }
