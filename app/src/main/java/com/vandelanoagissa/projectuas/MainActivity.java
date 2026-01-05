@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,15 +25,29 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 1 && resultCode == RESULT_OK && data != null) {
-            int topupAmount = data.getIntExtra("topup", 0);
-            saldo += topupAmount;
-            tvSaldo.setText("Saldo: Rp " + saldo);
+        if (resultCode == RESULT_OK && data != null) {
+            if (requestCode == 1) { // Top Up
+                int topupAmount = data.getIntExtra("topup", 0);
+                saldo += topupAmount;
+                tvSaldo.setText("Saldo: Rp " + saldo);
 
-            // Record to history and update balance
-            if (database != null) {
-                database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"TOPUP", topupAmount});
-                updateSaldo();
+                if (database != null) {
+                    database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"TOPUP", topupAmount});
+                    updateSaldo();
+                }
+            } else if (requestCode == 2) { // Pay
+                int payAmount = data.getIntExtra("pay_amount", 0);
+                if (saldo >= payAmount) {
+                    saldo -= payAmount;
+                    tvSaldo.setText("Saldo: Rp " + saldo);
+
+                    if (database != null) {
+                        database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"PAY", payAmount});
+                        updateSaldo();
+                    }
+                } else {
+                    Toast.makeText(this, "Insufficient balance", Toast.LENGTH_SHORT).show();
+                }
             }
         }
     }
@@ -42,7 +57,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // 1. Initialize Views FIRST
         tvSaldo = findViewById(R.id.tvSaldo);
         Button btnTopUp = findViewById(R.id.btnTopUp);
         Button btnPay = findViewById(R.id.btnPay);
@@ -51,7 +65,6 @@ public class MainActivity extends AppCompatActivity {
         db = new DatabaseHelper(this);
         database = db.getWritableDatabase();
 
-        // 2. Load initial balance from Database
         Cursor c = database.rawQuery("SELECT amount FROM balance", null);
         if (c.moveToFirst()) {
             saldo = c.getInt(0);
@@ -59,17 +72,9 @@ public class MainActivity extends AppCompatActivity {
         c.close();
         tvSaldo.setText("Saldo: Rp " + saldo);
 
-        // 3. Setup Listeners
         btnPay.setOnClickListener(v -> {
-            int bayar = 10000;
-            if (saldo >= bayar) {
-                saldo -= bayar;
-                tvSaldo.setText("Saldo: Rp " + saldo);
-                
-                // Save to history and database
-                database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"PAY", bayar});
-                updateSaldo();
-            }
+            Intent intent = new Intent(this, PayActivity.class);
+            startActivityForResult(intent, 2);
         });
 
         btnTopUp.setOnClickListener(v -> {
