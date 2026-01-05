@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "wallet.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2; // Incremented version
 
     public DatabaseHelper (Context c) {
         super(c, DB_NAME, null, DB_VERSION);
@@ -16,14 +16,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE balance(amount INTEGER)");
-        db.execSQL("CREATE TABLE history(type TEXT, amount INTEGER)");
+        db.execSQL("CREATE TABLE history(id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, amount INTEGER)");
         db.execSQL("INSERT INTO balance VALUES (0)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS balance");
-        db.execSQL("DROP TABLE IF EXISTS history");
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("DROP TABLE IF EXISTS history");
+            db.execSQL("CREATE TABLE history(id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, amount INTEGER)");
+        }
     }
 }
