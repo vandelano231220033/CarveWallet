@@ -206,8 +206,8 @@
 
     <androidx.cardview.widget.CardView
         android:id="@+id/btn_done"
-        android:layout_width="200dp"
-        android:layout_height="80dp"
+        android:layout_width="150dp"
+        android:layout_height="60dp"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="32dp"
