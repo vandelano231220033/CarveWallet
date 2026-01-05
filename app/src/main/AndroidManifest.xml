@@ -12,6 +12,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ProjectUAS">
         <activity
+            android:name=".PayDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".TopUpDetailActivity"
+            android:exported="false" />
+        <activity
             android:name=".PayActivity"
             android:exported="false" />
         <activity

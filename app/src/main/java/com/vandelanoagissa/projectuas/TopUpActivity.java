@@ -5,11 +5,24 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class TopUpActivity extends AppCompatActivity {
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null) {
+            // If detail was confirmed, pass it back to MainActivity
+            setResult(RESULT_OK, data);
+            finish();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,6 +32,7 @@ public class TopUpActivity extends AppCompatActivity {
         ImageView btnBack = findViewById(R.id.btnBack);
         EditText etTopUp = findViewById(R.id.etTopUp);
         Button btnSubmit = findViewById(R.id.btnSubmit);
+        RadioGroup rgPayment = findViewById(R.id.rgPaymentMethod);
 
         btnBack.setOnClickListener(v -> finish());
 
@@ -26,10 +40,17 @@ public class TopUpActivity extends AppCompatActivity {
             String amountStr = etTopUp.getText().toString();
             if (!amountStr.isEmpty()) {
                 int amount = Integer.parseInt(amountStr);
-                Intent result = new Intent();
-                result.putExtra("topup", amount);
-                setResult(RESULT_OK, result);
-                finish();
+                
+                // Get selected payment method text
+                int selectedId = rgPayment.getCheckedRadioButtonId();
+                RadioButton rb = findViewById(selectedId);
+                String method = rb.getText().toString();
+
+                // Move to Detail Activity
+                Intent intent = new Intent(this, TopUpDetailActivity.class);
+                intent.putExtra("amount", amount);
+                intent.putExtra("method", method);
+                startActivityForResult(intent, 100);
             } else {
                 Toast.makeText(this, "Please enter an amount", Toast.LENGTH_SHORT).show();
             }
