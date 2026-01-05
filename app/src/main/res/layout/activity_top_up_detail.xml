@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    style="@style/ScreenPadded"
     android:background="@color/white">
 
     <include layout="@layout/toolbar" />
@@ -14,7 +13,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="24dp">
+        style="@style/ScreenPadded">
 
         <TextView
             android:layout_width="wrap_content"

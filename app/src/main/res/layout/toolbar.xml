@@ -6,6 +6,7 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="56dp"
+        android:gravity="center_vertical" />
 
 </com.google.android.material.appbar.AppBarLayout>

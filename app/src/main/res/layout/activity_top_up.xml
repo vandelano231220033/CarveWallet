@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:id="@+id/main"
     android:orientation="vertical"
-    style="@style/ScreenPadded"
     android:background="@color/white">
 
     <include
@@ -13,9 +12,12 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingLeft="32dp"
+        android:paddingTop="48dp"
+        android:paddingRight="32dp"
+        android:paddingBottom="48dp">
 
         <!-- Input Amount -->
         <EditText
@@ -35,9 +37,9 @@
             android:id="@+id/btnSubmit"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:backgroundTint="#D9D9D9"
+            android:backgroundTint="@color/light_blue_primary"
             android:text="Top Up"
-            android:textColor="@color/black"
+            android:textColor="@color/white"
             android:textAllCaps="false"
             android:layout_marginBottom="24dp" />
 
