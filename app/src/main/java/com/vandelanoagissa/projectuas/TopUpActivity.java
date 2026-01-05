@@ -4,13 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
 public class TopUpActivity extends AppCompatActivity {
 
@@ -29,12 +29,16 @@ public class TopUpActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_top_up);
 
-        ImageView btnBack = findViewById(R.id.btnBack);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Top Up");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         EditText etTopUp = findViewById(R.id.etTopUp);
         Button btnSubmit = findViewById(R.id.btnSubmit);
         RadioGroup rgPayment = findViewById(R.id.rgPaymentMethod);
-
-        btnBack.setOnClickListener(v -> finish());
 
         btnSubmit.setOnClickListener(v -> {
             String amountStr = etTopUp.getText().toString();
@@ -55,5 +59,11 @@ public class TopUpActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please enter an amount", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 }

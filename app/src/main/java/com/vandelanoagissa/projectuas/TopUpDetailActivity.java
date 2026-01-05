@@ -3,10 +3,10 @@ package com.vandelanoagissa.projectuas;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
 public class TopUpDetailActivity extends AppCompatActivity {
 
@@ -15,7 +15,13 @@ public class TopUpDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_top_up_detail);
 
-        ImageView btnBack = findViewById(R.id.btnBackDetail);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Transaction Detail");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         TextView tvAmount = findViewById(R.id.tvDetailAmount);
         TextView tvMethod = findViewById(R.id.tvDetailMethod);
         Button btnConfirm = findViewById(R.id.btnConfirm);
@@ -26,13 +32,17 @@ public class TopUpDetailActivity extends AppCompatActivity {
         tvAmount.setText("Rp " + amount);
         tvMethod.setText(method);
 
-        btnBack.setOnClickListener(v -> finish());
-
         btnConfirm.setOnClickListener(v -> {
             Intent result = new Intent();
             result.putExtra("topup", amount);
             setResult(RESULT_OK, result);
             finish();
         });
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 }

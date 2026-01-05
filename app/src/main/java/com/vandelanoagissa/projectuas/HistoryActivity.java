@@ -4,14 +4,17 @@ import android.app.DatePickerDialog;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,7 +31,6 @@ public class HistoryActivity extends AppCompatActivity {
     SQLiteDatabase database;
     ArrayList<Transaction> history = new ArrayList<>();
     HistoryAdapter adapter;
-    ImageView btnDelete, btnBack;
     ExtendedFloatingActionButton btnFilter;
     String currentFilterDate = null;
 
@@ -37,11 +39,16 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
 
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("History");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         db = new DatabaseHelper(this);
         database = db.getWritableDatabase();
 
-        btnBack = findViewById(R.id.btnBack);
-        btnDelete = findViewById(R.id.btnDelete);
         btnFilter = findViewById(R.id.btnFilter);
         RecyclerView rv = findViewById(R.id.rvHistory);
 
@@ -50,27 +57,11 @@ public class HistoryActivity extends AppCompatActivity {
         loadHistory(null);
 
         adapter = new HistoryAdapter(history, () -> {
-            btnDelete.setVisibility(View.VISIBLE);
+            // Show delete button in toolbar
+            invalidateOptionsMenu(); 
             btnFilter.hide();
         });
         rv.setAdapter(adapter);
-
-        btnBack.setOnClickListener(v -> {
-            if (adapter.isSelectionMode()) {
-                cancelSelection();
-            } else {
-                finish();
-            }
-        });
-
-        btnDelete.setOnClickListener(v -> {
-            new AlertDialog.Builder(this)
-                    .setTitle("Delete History")
-                    .setMessage("Are you sure you want to delete the selected history?")
-                    .setPositiveButton("Delete", (dialog, which) -> deleteSelected())
-                    .setNegativeButton("Cancel", null)
-                    .show();
-        });
 
         btnFilter.setOnClickListener(v -> showDatePicker());
         
@@ -97,6 +88,34 @@ public class HistoryActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.history_menu, menu);
+        MenuItem deleteItem = menu.findItem(R.id.action_delete);
+        deleteItem.setVisible(adapter.isSelectionMode());
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_delete) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete History")
+                    .setMessage("Are you sure you want to delete the selected history?")
+                    .setPositiveButton("Delete", (dialog, which) -> deleteSelected())
+                    .setNegativeButton("Cancel", null)
+                    .show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        getOnBackPressedDispatcher().onBackPressed();
+        return true;
     }
 
     private void showDatePicker() {
@@ -158,7 +177,7 @@ public class HistoryActivity extends AppCompatActivity {
 
     private void cancelSelection() {
         adapter.setSelectionMode(false);
-        btnDelete.setVisibility(View.GONE);
+        invalidateOptionsMenu(); // Hide delete button
         btnFilter.show();
     }
 }
