@@ -11,7 +11,10 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -26,13 +29,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && data != null) {
+            String currentDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
             if (requestCode == 1) { // Top Up
                 int topupAmount = data.getIntExtra("topup", 0);
                 saldo += topupAmount;
                 tvSaldo.setText("Rp " + saldo);
 
                 if (database != null) {
-                    database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"TOPUP", topupAmount});
+                    database.execSQL("INSERT INTO history (type, amount, date) VALUES (?,?,?)", 
+                            new Object[]{"TOPUP", topupAmount, currentDate});
                     updateSaldo();
                 }
             } else if (requestCode == 2) { // Pay
@@ -42,7 +47,8 @@ public class MainActivity extends AppCompatActivity {
                     tvSaldo.setText("Rp " + saldo);
 
                     if (database != null) {
-                        database.execSQL("INSERT INTO history (type, amount) VALUES (?,?)", new Object[]{"PAY", payAmount});
+                        database.execSQL("INSERT INTO history (type, amount, date) VALUES (?,?,?)", 
+                                new Object[]{"PAY", payAmount, currentDate});
                         updateSaldo();
                     }
                 } else {
@@ -59,7 +65,6 @@ public class MainActivity extends AppCompatActivity {
 
         tvSaldo = findViewById(R.id.tvSaldo);
         
-        // Use View instead of Button to avoid ClassCastException
         View btnTopUp = findViewById(R.id.btnTopUp);
         View btnPay = findViewById(R.id.btnPay);
         View btnHistory = findViewById(R.id.btnHistory);

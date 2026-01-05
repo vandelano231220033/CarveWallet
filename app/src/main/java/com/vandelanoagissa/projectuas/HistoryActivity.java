@@ -1,10 +1,12 @@
 package com.vandelanoagissa.projectuas;
 
+import android.app.DatePickerDialog;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
@@ -13,8 +15,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Iterator;
+import java.util.Locale;
 
 public class HistoryActivity extends AppCompatActivity {
 
@@ -23,6 +29,8 @@ public class HistoryActivity extends AppCompatActivity {
     ArrayList<Transaction> history = new ArrayList<>();
     HistoryAdapter adapter;
     ImageView btnDelete, btnBack;
+    ExtendedFloatingActionButton btnFilter;
+    String currentFilterDate = null;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -34,15 +42,16 @@ public class HistoryActivity extends AppCompatActivity {
 
         btnBack = findViewById(R.id.btnBack);
         btnDelete = findViewById(R.id.btnDelete);
+        btnFilter = findViewById(R.id.btnFilter);
         RecyclerView rv = findViewById(R.id.rvHistory);
 
         rv.setLayoutManager(new LinearLayoutManager(this));
         
-        loadHistory();
+        loadHistory(null);
 
         adapter = new HistoryAdapter(history, () -> {
-            // Callback when long pressed
             btnDelete.setVisibility(View.VISIBLE);
+            btnFilter.hide();
         });
         rv.setAdapter(adapter);
 
@@ -63,7 +72,20 @@ public class HistoryActivity extends AppCompatActivity {
                     .show();
         });
 
-        // Handle hardware back button
+        btnFilter.setOnClickListener(v -> showDatePicker());
+        
+        // Long click to reset filter
+        btnFilter.setOnLongClickListener(v -> {
+            if (currentFilterDate != null) {
+                currentFilterDate = null;
+                loadHistory(null);
+                adapter.notifyDataSetChanged();
+                btnFilter.setText("Filter");
+                Toast.makeText(this, "Filter cleared", Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        });
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -77,14 +99,46 @@ public class HistoryActivity extends AppCompatActivity {
         });
     }
 
-    private void loadHistory() {
+    private void showDatePicker() {
+        final Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
+                (view, year1, monthOfYear, dayOfMonth) -> {
+                    // Format: yyyy-MM-dd (matches MainActivity save format)
+                    currentFilterDate = String.format(Locale.getDefault(), "%d-%02d-%02d", year1, monthOfYear + 1, dayOfMonth);
+                    loadHistory(currentFilterDate);
+                    adapter.notifyDataSetChanged();
+                    btnFilter.setText("Filter: " + currentFilterDate);
+                    
+                    if (history.isEmpty()) {
+                        Toast.makeText(this, "No transactions on this date", Toast.LENGTH_SHORT).show();
+                    }
+                }, year, month, day);
+        datePickerDialog.show();
+    }
+
+    private void loadHistory(String filterDate) {
         history.clear();
-        Cursor c = database.rawQuery("SELECT id, type, amount FROM history ORDER BY id DESC", null);
+        String query = "SELECT id, type, amount, date FROM history";
+        String[] args = null;
+        
+        if (filterDate != null) {
+            query += " WHERE date = ?";
+            args = new String[]{filterDate};
+        }
+        
+        query += " ORDER BY id DESC";
+        
+        Cursor c = database.rawQuery(query, args);
         while (c.moveToNext()) {
             history.add(new Transaction(
                     c.getInt(0),
                     c.getString(1),
-                    c.getInt(2)
+                    c.getInt(2),
+                    c.getString(3)
             ));
         }
         c.close();
@@ -105,5 +159,6 @@ public class HistoryActivity extends AppCompatActivity {
     private void cancelSelection() {
         adapter.setSelectionMode(false);
         btnDelete.setVisibility(View.GONE);
+        btnFilter.show();
     }
 }

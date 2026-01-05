@@ -9,7 +9,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
 
 public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHolder> {
 
@@ -41,13 +45,14 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvType, tvAmount;
+        TextView tvType, tvAmount, tvDate;
         CheckBox cbDelete;
 
         ViewHolder(View v) {
             super(v);
             tvType = v.findViewById(R.id.tvType);
             tvAmount = v.findViewById(R.id.tvAmount);
+            tvDate = v.findViewById(R.id.tvDate);
             cbDelete = v.findViewById(R.id.cbDelete);
         }
     }
@@ -64,6 +69,20 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
         Transaction t = data.get(position);
         holder.tvType.setText(t.type);
         holder.tvAmount.setText("Rp " + t.amount);
+
+        // Convert date format from yyyy-MM-dd to DD/MM/YYYY
+        if (t.date != null) {
+            try {
+                SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+                Date date = inputFormat.parse(t.date);
+                holder.tvDate.setText(outputFormat.format(date));
+            } catch (ParseException e) {
+                holder.tvDate.setText(t.date); // Fallback if parse fails
+            }
+        } else {
+            holder.tvDate.setText("");
+        }
 
         holder.cbDelete.setVisibility(isSelectionMode ? View.VISIBLE : View.GONE);
         holder.cbDelete.setChecked(t.isSelected);
