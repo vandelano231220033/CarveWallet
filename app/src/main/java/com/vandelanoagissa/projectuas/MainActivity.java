@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     private int saldo = 0;
     private TextView tvSaldo;
     private ImageView scanQrButton;
+    private static final int SCAN_QR_REQUEST = 3;
 
     private void hideSystemUI() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -56,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
                             new Object[]{"TOPUP", topupAmount, currentDate});
                     updateSaldo();
                 }
-            } else if (requestCode == 2) { // Pay
+            } else if (requestCode == 2 || requestCode == SCAN_QR_REQUEST) { // Pay
                 int payAmount = data.getIntExtra("pay_amount", 0);
                 if (saldo >= payAmount) {
                     saldo -= payAmount;
@@ -115,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
 
         scanQrButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, ScanQRActivity.class);
-            startActivity(intent);
+            startActivityForResult(intent, SCAN_QR_REQUEST);
         });
     }
 

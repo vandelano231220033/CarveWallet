@@ -58,18 +58,26 @@ public class PayActivity extends AppCompatActivity {
         btnPaySubmit.setOnClickListener(v -> {
             String amountStr = etPayAmount.getText().toString();
             if (!amountStr.isEmpty()) {
-                int amount = Integer.parseInt(amountStr);
-                
-                // Get selected payment method text
-                int selectedId = rgPayment.getCheckedRadioButtonId();
-                RadioButton rb = findViewById(selectedId);
-                String method = rb.getText().toString();
+                try {
+                    int amount = Integer.parseInt(amountStr);
 
-                // Move to Detail Activity
-                Intent intent = new Intent(this, PayDetailActivity.class);
-                intent.putExtra("amount", amount);
-                intent.putExtra("method", method);
-                startActivityForResult(intent, 200);
+                    // Get selected payment method text
+                    int selectedId = rgPayment.getCheckedRadioButtonId();
+                    if (selectedId != -1) {
+                        RadioButton rb = findViewById(selectedId);
+                        String method = rb.getText().toString();
+
+                        // Move to Detail Activity
+                        Intent detailIntent = new Intent(this, PayDetailActivity.class);
+                        detailIntent.putExtra("amount", amount);
+                        detailIntent.putExtra("method", method);
+                        startActivityForResult(detailIntent, 200);
+                    } else {
+                        Toast.makeText(this, "Please select a payment method", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, "Invalid amount format", Toast.LENGTH_SHORT).show();
+                }
             } else {
                 Toast.makeText(this, "Please enter an amount", Toast.LENGTH_SHORT).show();
             }
