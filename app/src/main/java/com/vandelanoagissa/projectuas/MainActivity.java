@@ -1,8 +1,10 @@
 package com.vandelanoagissa.projectuas;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -29,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
     private int saldo = 0;
     private TextView tvSaldo;
     private ImageView scanQrButton;
+    private ImageView profileImage;
     private static final int SCAN_QR_REQUEST = 3;
 
     private void hideSystemUI() {
@@ -84,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
 
         tvSaldo = findViewById(R.id.tvSaldo);
         scanQrButton = findViewById(R.id.scan_qr_button);
+        profileImage = findViewById(R.id.profile_image);
         
         View btnTopUp = findViewById(R.id.btnTopUp);
         View btnPay = findViewById(R.id.btnPay);
@@ -98,6 +102,11 @@ public class MainActivity extends AppCompatActivity {
         }
         c.close();
         tvSaldo.setText("Rp " + saldo);
+
+        profileImage.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ProfileActivity.class);
+            startActivity(intent);
+        });
 
         btnPay.setOnClickListener(v -> {
             Intent intent = new Intent(this, PayActivity.class);
@@ -120,9 +129,24 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProfileImage();
+    }
+
     void updateSaldo() {
         if (database != null) {
             database.execSQL("UPDATE balance SET amount = ?", new Object[]{saldo});
+        }
+    }
+
+    private void loadProfileImage() {
+        SharedPreferences prefs = getSharedPreferences("ProfilePrefs", MODE_PRIVATE);
+        String imageUriString = prefs.getString("imageUri", null);
+
+        if (imageUriString != null) {
+            profileImage.setImageURI(Uri.parse(imageUriString));
         }
     }
 }

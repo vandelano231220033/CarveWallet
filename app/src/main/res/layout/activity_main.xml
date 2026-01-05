@@ -22,18 +22,19 @@
 
             <!-- Better Profile Picture -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/profile_card"
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 app:cardCornerRadius="25dp"
                 app:cardElevation="2dp"
                 app:cardBackgroundColor="@color/white">
                 <ImageView
+                    android:id="@+id/profile_image"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@android:drawable/ic_menu_gallery"
-                    android:padding="10dp"
-                    app:tint="@color/light_blue_primary" />
+                    android:padding="10dp" />
             </androidx.cardview.widget.CardView>
 
             <!-- Search Bar with Placeholder -->
