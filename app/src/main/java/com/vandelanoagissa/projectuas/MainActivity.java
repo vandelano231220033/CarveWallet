@@ -1,7 +1,5 @@
 package com.vandelanoagissa.projectuas;
 
-import static androidx.core.content.ContextCompat.startActivity;
-
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -48,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
         tvSaldo = findViewById(R.id.tvSaldo);
         Button btnTopUp = findViewById(R.id.btnTopUp);
         Button btnPay = findViewById(R.id.btnPay);
+        Button btnHistory = findViewById(R.id.btnHistory);
 
         db = new DatabaseHelper(this);
         database = db.getWritableDatabase();
@@ -78,8 +77,7 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(intent, 1);
         });
 
-        // Click on saldo to see history
-        tvSaldo.setOnClickListener(v -> {
+        btnHistory.setOnClickListener(v -> {
             Intent intent = new Intent(this, HistoryActivity.class);
             startActivity(intent);
         });
